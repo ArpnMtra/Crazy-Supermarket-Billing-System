@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crazy Supermarket Billing</title>
+  <style>
+    :root {
+      --bg: #121110;
+      --surface: #1c1a17;
+      --surface-2: #26231e;
+      --border: #3a342c;
+      --text: #f5efe6;
+      --muted: #b0a594;
+      --accent: #d99b3d;
+      --accent-hover: #e5ad55;
+      --danger: #d95c4a;
+      --ok: #5da66f;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    header h1 {
+      font-size: 1.25rem;
+      color: var(--accent);
+      letter-spacing: 0.4px;
+    }
+
+    header span {
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 1.25rem;
+      padding: 1.25rem 1.5rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 960px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.1rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .card h2 {
+      font-size: 1rem;
+      margin-bottom: 0.85rem;
+      color: var(--accent);
+    }
+
+    .row {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    input,
+    button {
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      padding: 0.55rem 0.75rem;
+      font-size: 0.9rem;
+    }
+
+    input {
+      background: var(--surface-2);
+      color: var(--text);
+      flex: 1;
+      min-width: 150px;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    button {
+      background: var(--accent);
+      color: #121110;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: background 0.15s;
+    }
+
+    button:hover {
+      background: var(--accent-hover);
+    }
+
+    button.secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    button.danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .status-pill {
+      margin-top: 0.7rem;
+      padding: 0.5rem 0.75rem;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .status-pill.ok {
+      border-color: var(--ok);
+      color: #9be0ac;
+    }
+
+    .status-pill.err {
+      border-color: var(--danger);
+      color: #f4a498;
+    }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 0.75rem;
+      margin-top: 0.9rem;
+      max-height: 56vh;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .product-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.45rem;
+    }
+
+    .product-item .name {
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+
+    .product-item .meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .product-item .price {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th,
+    td {
+      text-align: left;
+      padding: 0.55rem 0.4rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .qty-btn {
+      padding: 0.2rem 0.55rem;
+      font-size: 0.8rem;
+    }
+
+    .total-box {
+      margin-top: 1rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .total-box span:last-child {
+      color: var(--accent);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .receipt {
+      background: #fff;
+      color: #111;
+      border-radius: 8px;
+      max-width: 440px;
+      width: 100%;
+      padding: 1.5rem;
+    }
+
+    .receipt h3 {
+      text-align: center;
+      margin-bottom: 0.25rem;
+    }
+
+    .receipt .sub {
+      text-align: center;
+      color: #555;
+      font-size: 0.82rem;
+      margin-bottom: 1rem;
+    }
+
+    .receipt table th,
+    .receipt table td {
+      border-color: #ddd;
+      color: #111;
+    }
+
+    .receipt .actions {
+      display: flex;
+      gap: 0.6rem;
+      margin-top: 1.1rem;
+    }
+
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+
+      #receiptBox,
+      #receiptBox * {
+        visibility: visible;
+      }
+
+      #receiptBox {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+    }
+
+    .pos-header {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .pos-header h1,
+    .owner-name {
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    .sale-track {
+      flex: 1;
+      min-width: 0;
+      /* required in flex layouts so text clips instead of pushing */
+      overflow: hidden;
+      position: relative;
+    }
+
+    .sale-banner {
+      display: inline-block;
+      margin: 0;
+      white-space: nowrap;
+      color: #ff4d4d;
+      animation: sale-left-to-right 8s linear infinite;
+    }
+
+    @keyframes sale-left-to-right {
+      0% {
+        transform: translateX(-100%);
+      }
+
+      100% {
+        transform: translateX(100%);
+      }
+    }
+
+    .sale-track:hover .sale-banner {
+      animation-play-state: paused;
+      /* optional: pause on hover */
+    }
+
+    /* logo part----- */
+    .brand-showcase {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 1.5rem 1rem 0.5rem;
+    }
+
+    .brand-showcase img {
+      width: min(260px, 75%);
+      height: auto;
+      object-fit: contain;
+      opacity: 0.45;
+      filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.45));
+      transition: opacity 0.2s ease;
+    }
+
+    /* .brand-showcase img:hover {
+      opacity: 0.95;
+    } */
+
+    @media print {
+      .brand-showcase {
+        display: none !important;
+      }
+    }
+  </style>
+  <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+</head>
+
+<body>
+  <!-- <header>
+    <h1>Crazy Supermarket</h1>
+    <h2>Mega Sale Is LIVE !! </h2>
+     <h2 style="color: #ef4444;">Mega Sale Is LIVE !!</h2>
+    <span>Owner: Arpan Mitra</span>
+  </header> -->
+
+  <header class="pos-header">
+    <h1>Crazy Supermarket</h1>
+
+    <div class="sale-track" aria-label="Mega Sale Is LIVE !!">
+      <h2 class="sale-banner">Mega Sale Is LIVE !! Hurry Up !!</h2>
+    </div>
+
+    <span class="owner-name">Owner: Arpan Mitra</span>
+  </header>
+
+  <main class="layout">
+    <div>
+      <section class="card">
+        <h2>Customer Lookup / Registration</h2>
+        <div class="row">
+          <input id="custPhone" type="text" placeholder="Enter phone number (e.g. 7845124578)" />
+          <button onclick="lookupCustomer()">Find Customer</button>
+        </div>
+        <div id="newCustForm" class="row" style="margin-top: 0.75rem; display: none;">
+          <input id="custName" type="text" placeholder="Full Name" />
+          <input id="custAddress" type="text" placeholder="Address" />
+          <button onclick="registerCustomer()">Register</button>
+        </div>
+        <div id="custStatus" class="status-pill">No customer selected yet.</div>
+      </section>
+
+      <section class="card">
+        <h2>Scan QR / Search Products</h2>
+        <div class="row">
+          <input id="productSearch" type="text"
+            placeholder="Search by name, category, ID, or scan QR (e.g. 10-USB Keyboard)" oninput="loadProducts()" />
+          <button class="secondary" onclick="quickAddByScan()">Add Scanned ID</button>
+          <button id="qrToggleBtn" onclick="toggleQrScanner()">Scan Product QR</button>
+        </div>
+        <div id="qrReader"
+          style="display:none; margin-top:0.85rem; max-width:340px; border:1px solid var(--border); border-radius:8px; overflow:hidden;">
+        </div>
+        <div id="qrStatus" class="status-pill" style="display:none;"></div>
+        <div id="productGrid" class="product-grid"></div>
+      </section>
+    </div>
+
+    <div>
+      <section class="card">
+        <h2>Current Bill</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Price</th>
+              <th>Qty</th>
+              <th>Subtotal</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="cartBody">
+            <tr>
+              <td colspan="5" style="color: var(--muted); text-align: center; padding: 1.2rem;">Cart is empty</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="total-box">
+          <span>Total Amount</span>
+          <span id="cartTotal">₹0.00</span>
+        </div>
+
+        <div class="row" style="margin-top: 1rem;">
+          <button style="flex: 1;" onclick="checkout()" id="checkoutBtn">Print Bill</button>
+          <button type="button" onclick="payWithRazorpay(getCartTotal())">
+            Pay Now
+          </button>
+          <button class="secondary" onclick="clearCart()">Clear</button>
+        </div>
+        <div id="billStatus" class="status-pill" style="display: none;"></div>
+      </section>
+      <div class="brand-showcase" aria-label="Crazy Supermarket Logo">
+        <img
+          src="{{ url_for('static', filename='crazy-supermarket-logo.png') }}"
+          alt="Crazy Supermarket mascot logo"
+        />
+      </div>
+    </div>
+  </main>
+
+  <div id="receiptModal" class="modal-backdrop">
+    <div id="receiptBox" class="receipt">
+      <h3>SUPERMARKET RECEIPT</h3>
+      <div class="sub" id="receiptMeta"></div>
+      <table>
+        <thead>
+          <tr>
+            <th>Item</th>
+            <th>Qty</th>
+            <th>Rate</th>
+            <th>Amt</th>
+          </tr>
+        </thead>
+        <tbody id="receiptItems"></tbody>
+      </table>
+      <div style="display:flex; justify-content:space-between; font-weight:700; margin-top:0.85rem; font-size:1.05rem;">
+        <span>TOTAL</span>
+        <span id="receiptTotal"></span>
+      </div>
+      <p style="text-align:center; color:#555; font-size:0.82rem; margin-top:0.9rem;">
+        Thank you for shopping at Crazy Supermarket! Visit again.
+      </p>
+      <div class="actions no-print">
+        <button style="flex:1;" onclick="window.print()">Print Receipt</button>
+        <button class="secondary" onclick="closeReceipt()">New Bill</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let activeCustomer = null;
+    let productsCache = [];
+    let cart = [];
+    let html5QrCode = null;
+    let isScanning = false;
+    let lastScanAt = 0;
+
+    async function lookupCustomer() {
+      const phone = document.getElementById("custPhone").value.trim();
+      const status = document.getElementById("custStatus");
+      const form = document.getElementById("newCustForm");
+      if (!phone) return;
+
+      const res = await fetch(`/api/customers?phone=${encodeURIComponent(phone)}`);
+      if (res.ok) {
+        const data = await res.json();
+        activeCustomer = data.customer;
+        form.style.display = "none";
+        status.className = "status-pill ok";
+        status.textContent = `Active: ${activeCustomer.FULL_NAME} (ID: ${activeCustomer.CUST_ID}) • ${activeCustomer.PH_NUMBER}`;
+      } else {
+        activeCustomer = null;
+        form.style.display = "flex";
+        status.className = "status-pill err";
+        status.textContent = "New customer — enter full name and address to register.";
+      }
+    }
+
+    async function registerCustomer() {
+      const ph_number = document.getElementById("custPhone").value.trim();
+      const full_name = document.getElementById("custName").value.trim();
+      const address = document.getElementById("custAddress").value.trim();
+      const status = document.getElementById("custStatus");
+
+      const res = await fetch("/api/customers", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ full_name, address, ph_number }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        activeCustomer = data.customer;
+        document.getElementById("newCustForm").style.display = "none";
+        status.className = "status-pill ok";
+        status.textContent = `Registered & Active: ${activeCustomer.FULL_NAME} (ID: ${activeCustomer.CUST_ID})`;
+      } else {
+        status.className = "status-pill err";
+        status.textContent = data.error || "Could not register customer.";
+      }
+    }
+
+    async function loadProducts() {
+      const q = document.getElementById("productSearch").value.trim();
+      const query = q.includes("-") ? q.split("-")[0] : q;
+      const res = await fetch(`/api/products?q=${encodeURIComponent(query)}`);
+      const data = await res.json();
+      productsCache = data.products || [];
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById("productGrid");
+      grid.innerHTML = productsCache.map(p => `
+        <div class="product-item">
+          <div>
+            <div class="name">${p.p_name}</div>
+            <div class="meta">ID: ${p.p_id} • ${p.p_category} • Stock: ${p.p_stock}</div>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="price">₹${p.p_price.toFixed(2)}</span>
+            <button ${p.p_stock <= 0 ? "disabled" : ""} onclick="addToCart(${p.p_id})">
+              ${p.p_stock <= 0 ? "Out" : "+ Add"}
+            </button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function quickAddByScan() {
+      const raw = document.getElementById("productSearch").value.trim();
+      const id = parseInt(raw.split("-")[0], 10);
+      if (!isNaN(id)) addToCart(id);
+    }
+
+    function addToCart(p_id) {
+      const prod = productsCache.find(p => p.p_id === p_id);
+      if (!prod || prod.p_stock <= 0) return;
+      const existing = cart.find(i => i.p_id === p_id);
+      if (existing) {
+        if (existing.quantity < prod.p_stock) existing.quantity++;
+      } else {
+        cart.push({ ...prod, quantity: 1 });
+      }
+      renderCart();
+    }
+
+    function updateQty(p_id, delta) {
+      const item = cart.find(i => i.p_id === p_id);
+      if (!item) return;
+      item.quantity += delta;
+      if (item.quantity <= 0) {
+        cart = cart.filter(i => i.p_id !== p_id);
+      } else if (item.quantity > item.p_stock) {
+        item.quantity = item.p_stock;
+      }
+      renderCart();
+    }
+
+    function clearCart() {
+      cart = [];
+      renderCart();
+    }
+
+    function renderCart() {
+      const body = document.getElementById("cartBody");
+      if (cart.length === 0) {
+        body.innerHTML = `<tr><td colspan="5" style="color: var(--muted); text-align: center; padding: 1.2rem;">Cart is empty</td></tr>`;
+        document.getElementById("cartTotal").textContent = "₹0.00";
+        return;
+      }
+      let total = 0;
+      body.innerHTML = cart.map(item => {
+        const sub = item.p_price * item.quantity;
+        total += sub;
+        return `
+          <tr>
+            <td>${item.p_name}</td>
+            <td>₹${item.p_price.toFixed(2)}</td>
+            <td>
+              <button class="secondary qty-btn" onclick="updateQty(${item.p_id}, -1)">-</button>
+              <span style="margin: 0 6px;">${item.quantity}</span>
+              <button class="secondary qty-btn" onclick="updateQty(${item.p_id}, 1)">+</button>
+            </td>
+            <td>₹${sub.toFixed(2)}</td>
+            <td><button class="danger qty-btn" onclick="updateQty(${item.p_id}, -${item.quantity})">×</button></td>
+          </tr>
+        `;
+      }).join("");
+      document.getElementById("cartTotal").textContent = `₹${total.toFixed(2)}`;
+    }
+
+    async function toggleQrScanner() {
+      const readerDiv = document.getElementById("qrReader");
+      const btn = document.getElementById("qrToggleBtn");
+      const status = document.getElementById("qrStatus");
+
+      if (isScanning && html5QrCode) {
+        await html5QrCode.stop();
+        await html5QrCode.clear();
+        readerDiv.style.display = "none";
+        btn.textContent = "Scan QR (Camera)";
+        isScanning = false;
+        return;
+      }
+
+      readerDiv.style.display = "block";
+      status.style.display = "block";
+      status.className = "status-pill";
+      status.textContent = "Starting camera... allow browser permission when prompted.";
+
+      html5QrCode = new Html5Qrcode("qrReader");
+      try {
+        await html5QrCode.start(
+          { facingMode: "environment" },
+          { fps: 10, qrbox: { width: 220, height: 220 } },
+          async (decodedText) => {
+            const now = Date.now();
+            if (now - lastScanAt < 1500) return;
+            lastScanAt = now;
+
+            const productId = parseInt(decodedText.split("-")[0], 10);
+            if (isNaN(productId)) {
+              status.className = "status-pill err";
+              status.textContent = `Unrecognized QR format: ${decodedText}`;
+              return;
+            }
+
+            let prod = productsCache.find(p => p.p_id === productId);
+            if (!prod) {
+              const res = await fetch(`/api/products?q=${productId}`);
+              const data = await res.json();
+              prod = (data.products || []).find(p => p.p_id === productId);
+              if (prod) productsCache.push(prod);
+            }
+
+            if (!prod) {
+              status.className = "status-pill err";
+              status.textContent = `Product ID ${productId} not found in database.`;
+              return;
+            }
+            if (prod.p_stock <= 0) {
+              status.className = "status-pill err";
+              status.textContent = `${prod.p_name} is out of stock.`;
+              return;
+            }
+
+            addToCart(productId);
+            status.className = "status-pill ok";
+            status.textContent = `Added: ${prod.p_name} (ID ${productId})`;
+          }
+        );
+        btn.textContent = "Stop Camera";
+        isScanning = true;
+        status.textContent = "Camera active — point a product QR code inside the box.";
+      } catch (err) {
+        readerDiv.style.display = "none";
+        status.className = "status-pill err";
+        status.textContent = "Could not access camera. Check permissions or use manual search.";
+      }
+    }
+
+    async function checkout() {
+      const status = document.getElementById("billStatus");
+      status.style.display = "block";
+      if (!activeCustomer) {
+        status.className = "status-pill err";
+        status.textContent = "Please look up or register a customer first.";
+        return;
+      }
+      if (cart.length === 0) {
+        status.className = "status-pill err";
+        status.textContent = "Add at least one product to the cart.";
+        return;
+      }
+
+      const res = await fetch("/api/bills", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          cust_id: activeCustomer.CUST_ID,
+          items: cart.map(i => ({ p_id: i.p_id, quantity: i.quantity })),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        status.className = "status-pill err";
+        status.textContent = data.error || "Checkout failed.";
+        return;
+      }
+
+      status.className = "status-pill ok";
+      status.textContent = `Bill #${data.bill_id} saved successfully (₹${data.total.toFixed(2)}).`;
+
+      document.getElementById("receiptMeta").textContent =
+        `Bill #${data.bill_id} • ${data.customer.FULL_NAME} (${data.customer.PH_NUMBER})`;
+      document.getElementById("receiptItems").innerHTML = data.items.map(i => `
+        <tr>
+          <td>${i.p_name}</td>
+          <td>${i.quantity}</td>
+          <td>₹${i.p_price.toFixed(2)}</td>
+          <td>₹${i.line_total.toFixed(2)}</td>
+        </tr>
+      `).join("");
+      document.getElementById("receiptTotal").textContent = `₹${data.total.toFixed(2)}`;
+      document.getElementById("receiptModal").classList.add("open");
+
+      cart = [];
+      renderCart();
+      loadProducts();
+    }
+
+    function closeReceipt() {
+      document.getElementById("receiptModal").classList.remove("open");
+    }
+
+    loadProducts();
+    function getCartTotal() {
+      return cart.reduce((sum, item) => sum + item.p_price * item.quantity, 0);
+    }
+
+    // payment part-------
+    async function payWithRazorpay(totalAmount) {
+      if (!totalAmount || totalAmount <= 0) {
+        alert("Your cart is empty.");
+        return;
+      }
+
+      // 1. Create an order on your Flask backend
+      const orderRes = await fetch("/api/create-razorpay-order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ amount: totalAmount })
+      });
+      const orderData = await orderRes.json();
+
+      if (!orderRes.ok) {
+        alert(orderData.error || "Could not start payment.");
+        return;
+      }
+
+      // 2. Configure and open the Razorpay Checkout popup
+      const options = {
+        key: orderData.key_id,
+        amount: orderData.amount,
+        currency: orderData.currency,
+        name: "Crazy Supermarket",
+        description: "POS Bill Payment (Test Mode)",
+        order_id: orderData.order_id,
+        handler: async function (response) {
+          // 3. Verify payment signature on your Flask backend
+          const verifyRes = await fetch("/api/verify-razorpay-payment", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(response)
+          });
+          const verifyData = await verifyRes.json();
+
+          if (verifyData.status === "success") {
+            alert("Payment Successful! Payment ID: " + verifyData.payment_id);
+            await checkout();
+            // Call your existing finalize/generate-bill function here if you have one
+          } else {
+            alert("Payment verification failed.");
+          }
+        },
+        theme: {
+          color: "#e69f43" // matches your dark/gold POS theme
+        }
+      };
+
+      const rzp = new Razorpay(options);
+      rzp.open();
+    }
+
+  </script>
+</body>
+
+</html>

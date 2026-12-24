@@ -35,7 +35,7 @@ def get_customer():
     conn = get_db_connection()
     cur = conn.cursor(dictionary=True)
     try:
-        cur.execute("SELECT * FROM CUST_DETAILS WHERE PH_NUMBER = %s", (phone,))
+        cur.execute("SELECT * FROM cust_details WHERE PH_NUMBER = %s", (phone,))
         customer = cur.fetchone()
         if not customer:
             return jsonify({"found": False}), 404
@@ -59,12 +59,12 @@ def create_customer():
     cur = conn.cursor(dictionary=True)
     try:
         cur.execute(
-            "INSERT INTO CUST_DETAILS (FULL_NAME, ADDRESS, PH_NUMBER) VALUES (%s, %s, %s)",
+            "INSERT INTO cust_details (FULL_NAME, ADDRESS, PH_NUMBER) VALUES (%s, %s, %s)",
             (full_name, address, ph_number),
         )
         conn.commit()
         new_id = cur.lastrowid
-        cur.execute("SELECT * FROM CUST_DETAILS WHERE CUST_ID = %s", (new_id,))
+        cur.execute("SELECT * FROM cust_details WHERE CUST_ID = %s", (new_id,))
         customer = cur.fetchone()
         return jsonify({"customer": customer}), 201
     except mysql.connector.Error as e:
@@ -119,7 +119,7 @@ def create_bill():
     try:
         conn.start_transaction()
 
-        cur.execute("SELECT * FROM CUST_DETAILS WHERE CUST_ID = %s", (cust_id,))
+        cur.execute("SELECT * FROM cust_details WHERE CUST_ID = %s", (cust_id,))
         cust = cur.fetchone()
         if not cust:
             conn.rollback()
